@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- The game runs on 4.8. The 4.7.2 references are enough for this plugin. -->
+    <TargetFramework>net472</TargetFramework>
+    <ResolveAssemblyReferenceIgnoreTargetFrameworkAttributeVersionMismatch>true</ResolveAssemblyReferenceIgnoreTargetFrameworkAttributeVersionMismatch>
+    <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
+    <LangVersion>14</LangVersion>
+    <PlatformTarget>x64</PlatformTarget>
+    <AssemblyName>OrePriority</AssemblyName>
+    <RootNamespace>OrePriority</RootNamespace>
+    <Version>1.0.0</Version>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+
+  <!-- Bin64 is detected from Steam. Override it with: dotnet build -p:Bin64="<path>\Bin64" -->
+  <PropertyGroup Condition="'$(Bin64)' == ''">
+    <GameDir>$([MSBuild]::GetRegistryValueFromView('HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Steam App 244850', 'InstallLocation', null, RegistryView.Registry64, RegistryView.Registry32))</GameDir>
+    <Bin64 Condition="'$(GameDir)' != ''">$(GameDir)\Bin64</Bin64>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Shared\*.cs" />
+  </ItemGroup>
+
+  <Target Name="ValidateBin64" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(Bin64)\Sandbox.Game.dll')" Text="Space Engineers not found. Build with -p:Bin64=&quot;&lt;path&gt;\Bin64&quot;." />
+  </Target>
+
+  <ItemGroup>
+    <Reference Include="Sandbox.Game" HintPath="$(Bin64)\Sandbox.Game.dll" Private="false" />
+    <Reference Include="Sandbox.Graphics" HintPath="$(Bin64)\Sandbox.Graphics.dll" Private="false" />
+    <Reference Include="Sandbox.Common" HintPath="$(Bin64)\Sandbox.Common.dll" Private="false" />
+    <Reference Include="SpaceEngineers.ObjectBuilders" HintPath="$(Bin64)\SpaceEngineers.ObjectBuilders.dll" Private="false" />
+    
+    <Reference Include="VRage" HintPath="$(Bin64)\VRage.dll" Private="false" />
+    <Reference Include="VRage.Game" HintPath="$(Bin64)\VRage.Game.dll" Private="false" />
+    <Reference Include="VRage.Library" HintPath="$(Bin64)\VRage.Library.dll" Private="false" />
+    <Reference Include="VRage.Math" HintPath="$(Bin64)\VRage.Math.dll" Private="false" />
+  </ItemGroup>
+</Project>
